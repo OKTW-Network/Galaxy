@@ -40,12 +40,12 @@ public abstract class MixinAsyncChunk_RegionFileStorage {
     private final ReentrantLock lock = new ReentrantLock();
 
     @Inject(method = "getRegionFile", at = @At("HEAD"))
-    private void readLock(ChunkPos pos, CallbackInfoReturnable<RegionFile> cir) {
+    private void readLock(ChunkPos pos, boolean create, CallbackInfoReturnable<RegionFile> cir) {
         lock.lock();
     }
 
     @Inject(method = "getRegionFile", at = @At("RETURN"))
-    private void readUnlock(ChunkPos pos, CallbackInfoReturnable<RegionFile> cir) {
+    private void readUnlock(ChunkPos pos, boolean create, CallbackInfoReturnable<RegionFile> cir) {
         lock.unlock();
     }
 

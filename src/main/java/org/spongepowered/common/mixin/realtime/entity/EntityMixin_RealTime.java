@@ -83,4 +83,11 @@ public abstract class EntityMixin_RealTime {
         final int ticks = (int) ((RealTimeTrackingBridge) this.level()).realTimeBridge$getRealTimeTicks();
         this.boardingCooldown = Math.max(0, this.boardingCooldown - ticks);
     }
+
+    @Redirect(method = "commonTick",
+        at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
+    private void realTimeImpl$adjustForRealTimeUntilRegen(final Entity self, final int modifier) {
+        final int ticks = (int) ((RealTimeTrackingBridge) this.level()).realTimeBridge$getRealTimeTicks();
+        this.invulnerableTime -= Math.min(this.invulnerableTime, ticks);
+    }
 }

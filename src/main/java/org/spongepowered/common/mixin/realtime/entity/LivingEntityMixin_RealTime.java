@@ -90,10 +90,4 @@ public abstract class LivingEntityMixin_RealTime extends EntityMixin_RealTime {
         final int ticks = (int) ((RealTimeTrackingBridge) self.level()).realTimeBridge$getRealTimeTicks();
         hurtTime -= Math.min(hurtTime, ticks);
     }
-
-    @Redirect(method = "baseTick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
-    private void realTimeImpl$adjustForRealTimeUntilRegen(final LivingEntity self, final int modifier) {
-        final int ticks = (int) ((RealTimeTrackingBridge) self.level()).realTimeBridge$getRealTimeTicks();
-        invulnerableTime -= Math.min(invulnerableTime, ticks);
-    }
 }

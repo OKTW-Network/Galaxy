@@ -93,11 +93,11 @@ public abstract class AbstractFurnaceBlockEntityMixin_RealTime {
         slice = @Slice(
             from = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/util/Mth;clamp(III)I"
+                target = "Ljava/lang/Math;clamp(JII)I"
             ),
             to = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/server/level/ServerLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+                target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             )
         )
     )

@@ -31,6 +31,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.item.component.SwingAnimation;
 import one.oktw.galaxy.event.EventManager;
 import one.oktw.galaxy.event.type.PlayerInteractBlockEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -56,14 +57,14 @@ public abstract class MixinPlayerInteractBlock_ServerGamePacketListener extends 
         PlayerInteractBlockEvent event = EventManager.safeEmit(new PlayerInteractBlockEvent(packet, player));
         if (event.getCancel()) {
             info.cancel();
-            if (event.getSwing()) player.swing(packet.getHand(), true);
+            if (event.getSwing()) player.swing(packet.hand(), SwingAnimation.DEFAULT, true);
             // Re-sync block & inventory
             ServerLevel world = player.level();
-            BlockPos blockPos = packet.getHitResult().getBlockPos();
+            BlockPos blockPos = packet.hitResult().getBlockPos();
             send(new ClientboundEntityEventPacket(player, EntityEvent.USE_ITEM_COMPLETE));
             send(new ClientboundSetHealthPacket(player.getHealth(), player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel()));
             send(new ClientboundBlockUpdatePacket(world, blockPos));
-            send(new ClientboundBlockUpdatePacket(world, blockPos.relative(packet.getHitResult().getDirection())));
+            send(new ClientboundBlockUpdatePacket(world, blockPos.relative(packet.hitResult().getDirection())));
             player.containerMenu.sendAllDataToRemote();
         }
     }

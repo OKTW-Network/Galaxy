@@ -43,7 +43,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "galaxy:block/trashcan"
+        "recipes": "galaxy:block/trashcan"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

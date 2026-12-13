@@ -80,6 +80,7 @@ open class ModelCustomBlockEntity(type: BlockEntityType<*>, pos: BlockPos, priva
         facing?.let { data.putString("facing", it.name) }
     }
 
+    @Deprecated("Deprecated in Java")
     override fun removeComponentsFromTag(view: ValueOutput) {
         val nbt = (view as TagValueOutput).buildResult().get("galaxy_data") as? CompoundTag ?: return
         nbt.remove("model_entity")

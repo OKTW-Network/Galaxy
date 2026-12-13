@@ -24,7 +24,7 @@ import net.minecraft.core.UUIDUtil
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Display
-import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.storage.TagValueOutput
@@ -53,7 +53,7 @@ open class ModelCustomBlockEntity(type: BlockEntityType<*>, pos: BlockPos, priva
     override fun tick() {
         if (entityUUID == null || --checkCooldown <= 0 && (level as ServerLevel).getEntity(entityUUID!!) == null) {
             // Kill leak entities
-            (level as ServerLevel).getEntities(EntityType.ITEM_DISPLAY) { it.blockPosition() == worldPosition && it.tags.contains("BLOCK") }.forEach {
+            (level as ServerLevel).getEntities(EntityTypes.ITEM_DISPLAY) { it.blockPosition() == worldPosition && it.entityTags().contains("BLOCK") }.forEach {
                 it.kill(level as ServerLevel)
             }
 
@@ -65,12 +65,12 @@ open class ModelCustomBlockEntity(type: BlockEntityType<*>, pos: BlockPos, priva
 
     override fun loadAdditional(view: ValueInput) {
         super.loadAdditional(view)
-        view.childOrEmpty("galaxy_data")?.getIntArray("model_entity")?.getOrNull()?.let { entityUUID = UUIDUtil.uuidFromIntArray(it) }
+        view.childOrEmpty("galaxy_data").getIntArray("model_entity").getOrNull()?.let { entityUUID = UUIDUtil.uuidFromIntArray(it) }
     }
 
     override fun readCopyableData(view: ValueInput) {
         super.readCopyableData(view)
-        view.childOrEmpty("galaxy_data")?.getString("facing")?.getOrNull()?.let { facing = Direction.byName(it) }
+        view.childOrEmpty("galaxy_data").getString("facing").getOrNull()?.let { facing = Direction.byName(it) }
     }
 
     override fun saveAdditional(view: ValueOutput) {
@@ -93,8 +93,8 @@ open class ModelCustomBlockEntity(type: BlockEntityType<*>, pos: BlockPos, priva
     }
 
     private fun spawnEntity() {
-        val entity = Display.ItemDisplay(EntityType.ITEM_DISPLAY, level!!)
-        entity.itemStack = modelItem
+        val entity = Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level!!)
+        entity.getSlot(0)!!.set(modelItem)
         entity.snapTo(worldPosition.x + 0.5, worldPosition.y + 0.5, worldPosition.z + 0.5, facing?.toYRot() ?: 0.0F, 0.0F)
         entity.addTag("BLOCK")
         entity.addTag(getId().toString())

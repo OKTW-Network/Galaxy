@@ -64,7 +64,7 @@ object CustomBlockHelper {
             }
             world.setBlockEntity(entity)
 
-            world.playSound(null, pos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F)
+            world.playSound(null, pos, SoundEvents.METAL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F)
             return true
         }
         return false
@@ -75,6 +75,6 @@ object CustomBlockHelper {
         world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())
         Block.popResource(world, pos, CustomBlock.registry.get(blockEntity.getId())!!.toItem()!!.createItemStack())
 
-        world.playSound(null, pos, SoundEvents.METAL_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F)
+        world.playSound(null, pos, SoundEvents.METAL.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F)
     }
 }

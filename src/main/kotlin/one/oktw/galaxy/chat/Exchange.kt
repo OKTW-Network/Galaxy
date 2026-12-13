@@ -20,7 +20,7 @@ package one.oktw.galaxy.chat
 
 import com.google.gson.GsonBuilder
 import com.mojang.serialization.JsonOps
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.createS2CPacket
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.createClientboundPacket
 import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.ComponentSerialization
 import one.oktw.galaxy.Main
@@ -41,7 +41,7 @@ class Exchange {
         event.cancel = true
 
         event.player.connection.send(
-            createS2CPacket(
+            createClientboundPacket(
                 ProxyChatPayload(
                     MessageSend(
                         sender = event.player.uuid,

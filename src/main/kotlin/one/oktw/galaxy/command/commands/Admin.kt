@@ -21,6 +21,8 @@ package one.oktw.galaxy.command.commands
 import com.mojang.brigadier.CommandDispatcher
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
+import net.minecraft.server.permissions.PermissionCheck
+import net.minecraft.server.permissions.Permissions
 import one.oktw.galaxy.command.Command
 import one.oktw.galaxy.command.commands.admin.Creative
 import one.oktw.galaxy.command.commands.admin.FlySpeed
@@ -31,7 +33,7 @@ class Admin : Command {
     override fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
         dispatcher.register(
             Commands.literal("admin")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Creative().command)
                 .then(GetItem().command)
                 .then(RegisterBlock.command)

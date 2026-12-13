@@ -27,7 +27,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.inventory.ClickType
+import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
@@ -59,7 +59,7 @@ class Creative {
             .apply {
                 var i = 0
                 for (y in 0..2) for (x in 2..7) {
-                    addSlot(x, y, object : Slot(inventory, i++, 0, 0) {
+                    addSlot(x, y, object : Slot(inventory, i++, 0, 0, Slot.Section.CONTAINER) {
                         val slotIndex = i - 1
 
                         override fun mayPlace(stack: ItemStack) = false
@@ -106,24 +106,24 @@ class Creative {
                 // Category Paging
                 addBinding(0, 0) {
                     cancel = true
-                    if (action == ClickType.PICKUP) itemBrowser.previousCategory()
+                    if (action == ContainerInput.PICKUP) itemBrowser.previousCategory()
                 }
                 addBinding(0, 1) {
                     cancel = true // Cancel creative clone item
                 }
                 addBinding(0, 2) {
                     cancel = true
-                    if (action == ClickType.PICKUP) itemBrowser.nextCategory()
+                    if (action == ContainerInput.PICKUP) itemBrowser.nextCategory()
                 }
 
                 // Handle Pages
                 addBinding(8, 0) {
                     cancel = true
-                    if (action == ClickType.PICKUP) itemBrowser.previousPage()
+                    if (action == ContainerInput.PICKUP) itemBrowser.previousPage()
                 }
                 addBinding(8, 2) {
                     cancel = true
-                    if (action == ClickType.PICKUP) itemBrowser.nextPage()
+                    if (action == ContainerInput.PICKUP) itemBrowser.nextPage()
                 }
             }
     }

@@ -30,9 +30,9 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.*
 import net.minecraft.world.entity.player.Player
+import net.minecraft.tags.ItemTags
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.Slot
-import net.minecraft.world.item.HoeItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.level.block.Block
@@ -63,10 +63,10 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
 
     private val gui = GUI.Builder(MenuType.GENERIC_9x3).setTitle(Component.translatable("block.HARVEST"))
         .setBackground("A", Identifier.fromNamespaceAndPath("galaxy", "gui_font/container_layout/harvest")).blockEntity(this).apply {
-            addSlot(4, 0, object : Slot(this@HarvestBlockEntity, TOOL_SLOT.first, 0, 0) { // Tool
+            addSlot(4, 0, object : Slot(this@HarvestBlockEntity, TOOL_SLOT.first, 0, 0, Slot.Section.CONTAINER) { // Tool
                 override fun mayPlace(item: ItemStack) = isHoe(item)
             })
-            addSlot(8, 0, object : Slot(this@HarvestBlockEntity, UPGRADE_SLOT.first, 0, 0) { // Upgrade
+            addSlot(8, 0, object : Slot(this@HarvestBlockEntity, UPGRADE_SLOT.first, 0, 0, Slot.Section.CONTAINER) { // Upgrade
                 override fun mayPlace(item: ItemStack) = Upgrade.getFromItem(item)?.type == Upgrade.Type.RANGE
                 override fun setChanged() {
                     rangeCache = 0
@@ -74,7 +74,7 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
                 }
             })
             var i = STORAGE_SLOT.first
-            for (x in 2..6) addSlot(x, 2, object : Slot(this@HarvestBlockEntity, i++, 0, 0) { // Output
+            for (x in 2..6) addSlot(x, 2, object : Slot(this@HarvestBlockEntity, i++, 0, 0, Slot.Section.CONTAINER) { // Output
                 override fun mayPlace(stack: ItemStack) = false
             })
         }.build().apply {
@@ -205,7 +205,7 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
         return slot in STORAGE_SLOT
     }
 
-    private fun isHoe(item: ItemStack) = item.item is HoeItem
+    private fun isHoe(item: ItemStack) = item.typeHolder().`is`(ItemTags.HOES)
 
     private fun getRange(): Int {
         if (rangeCache != 0) return rangeCache

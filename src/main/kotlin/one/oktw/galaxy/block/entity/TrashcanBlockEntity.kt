@@ -71,7 +71,7 @@ class TrashcanBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: It
                 var i = 0
                 val inv = SimpleContainer(9 * 6)
 
-                for (y in 0 until 6) for (x in 0 until 6) addSlot(x, y, Slot(inv, i++, 0, 0))
+                for (y in 0 until 6) for (x in 0 until 6) addSlot(x, y, Slot(inv, i++, 0, 0, Slot.Section.CONTAINER))
             }
             .build()
             .apply { editInventory { fillAll(Misc.PLACEHOLDER.createItemStack()) } }

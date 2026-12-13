@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -27,13 +27,14 @@ import net.minecraft.network.chat.FontDescription
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.Prediction
 import net.minecraft.world.Container
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.*
-import net.minecraft.world.inventory.ClickType.*
+import net.minecraft.world.inventory.ContainerInput.*
 import net.minecraft.world.inventory.MenuType.*
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -210,17 +211,17 @@ class GUI private constructor(
             // Add slot
             // GUI Inventory slot
             for (i in 0 until inventory.containerSize) {
-                addSlot(slotBindings.getOrElse(i) { Slot(inventory, i, 0, 0) }) // xy only use on client side, ignore it.
+                addSlot(slotBindings.getOrElse(i) { Slot(inventory, i, 0, 0, Slot.Section.CONTAINER) }) // xy only use on client side, ignore it.
             }
             // Player inventory
             // Index 0..8 is HotBar, 9..35 is Inventory
             for (y in 0 until 3) {
                 for (x in 0 until 9) {
-                    addSlot(Slot(playerInventory, x + y * 9 + 9, 0, 0))
+                    addSlot(Slot(playerInventory, x + y * 9 + 9, 0, 0, Slot.Section.INVENTORY))
                 }
             }
             for (j in 0 until 9) {
-                addSlot(Slot(playerInventory, j, 0, 0))
+                addSlot(Slot(playerInventory, j, 0, 0, Slot.Section.HOTBAR))
             }
 
             openListener.forEach { it.invoke(playerInventory.player) }
@@ -239,7 +240,7 @@ class GUI private constructor(
             // Unused
         }
 
-        override fun clicked(slot: Int, button: Int, action: ClickType, player: Player) {
+        override fun clicked(slot: Int, button: Int, action: ContainerInput, player: Player) {
             // Trigger binding
             if (slot in 0 until inventory.containerSize) {
                 inventoryUtils.indexToXY(slot).let { (x, y) ->
@@ -271,7 +272,7 @@ class GUI private constructor(
                     val maxStack = inventorySlot.item.maxStackSize
                     var stack = inventorySlot.safeTake(takeCount, Int.MAX_VALUE, player)
                     var count = stack.count
-                    player.drop(stack, true)
+                    player.drop(stack, true, Prediction.SERVER_ONLY)
                     if (button == 1) {
                         while (count + min(takeCount, inventorySlot.item.count) <= maxStack && ItemStack.isSameItem(inventorySlot.item, stack)) {
                             if (!player.canDropItems()) return
@@ -279,7 +280,7 @@ class GUI private constructor(
                             stack = inventorySlot.safeTake(takeCount, Int.MAX_VALUE, player)
                             if (stack.isEmpty) break
                             count += stack.count
-                            player.drop(stack, true)
+                            player.drop(stack, true, Prediction.SERVER_ONLY)
                         }
                     }
                 }

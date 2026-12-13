@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "galaxy:tool/crowbar"
+        "recipes": "galaxy:tool/crowbar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

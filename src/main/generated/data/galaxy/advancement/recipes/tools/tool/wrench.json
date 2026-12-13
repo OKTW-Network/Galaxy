@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "galaxy:tool/wrench"
+        "recipes": "galaxy:tool/wrench"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

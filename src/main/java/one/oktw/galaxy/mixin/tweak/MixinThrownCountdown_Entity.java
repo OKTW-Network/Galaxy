@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -18,9 +18,11 @@
 
 package one.oktw.galaxy.mixin.tweak;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
+import net.minecraft.world.level.material.Fluid;
 import one.oktw.galaxy.mixin.interfaces.IThrownCountdown_Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,9 +39,9 @@ public abstract class MixinThrownCountdown_Entity implements IThrownCountdown_En
     @Shadow
     public abstract void discard();
 
-    @Inject(method = "updateInWaterStateAndDoWaterCurrentPushing",
+    @Inject(method = "onEnterFluid",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;doWaterSplashEffect()V"))
-    private void countIntoWater(CallbackInfo ci) {
+    private void countIntoWater(Holder<Fluid> fluid, CallbackInfo ci) {
         //noinspection ConstantConditions
         if (((Object) this) instanceof Arrow || ((Object) this) instanceof SpectralArrow) {
             if (intoWater > 10) {

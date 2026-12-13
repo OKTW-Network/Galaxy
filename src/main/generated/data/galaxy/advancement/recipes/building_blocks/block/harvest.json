@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "galaxy:block/harvest"
+        "recipes": "galaxy:block/harvest"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

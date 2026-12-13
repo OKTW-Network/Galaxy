@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -30,9 +30,9 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.*
 import net.minecraft.world.entity.player.Player
+import net.minecraft.tags.ItemTags
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.Slot
-import net.minecraft.world.item.HoeItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.level.block.Block
@@ -44,11 +44,12 @@ import one.oktw.galaxy.block.listener.CustomBlockClickListener
 import one.oktw.galaxy.block.listener.CustomBlockTickListener
 import one.oktw.galaxy.gui.GUI
 import one.oktw.galaxy.gui.GUISBackStackManager
+import one.oktw.galaxy.item.CustomBlockItem
 import one.oktw.galaxy.item.Misc
 import one.oktw.galaxy.item.Upgrade
 import one.oktw.galaxy.util.HarvestUtil
 
-class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: ItemStack) :
+class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: CustomBlockItem) :
     ModelCustomBlockEntity(type, pos, modelItem, facing = Direction.NORTH), CustomBlockClickListener, WorldlyContainer, CustomBlockTickListener {
     companion object {
         private val TOOL_SLOT = 0..0
@@ -63,10 +64,10 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
 
     private val gui = GUI.Builder(MenuType.GENERIC_9x3).setTitle(Component.translatable("block.HARVEST"))
         .setBackground("A", Identifier.fromNamespaceAndPath("galaxy", "gui_font/container_layout/harvest")).blockEntity(this).apply {
-            addSlot(4, 0, object : Slot(this@HarvestBlockEntity, TOOL_SLOT.first, 0, 0) { // Tool
+            addSlot(4, 0, object : Slot(this@HarvestBlockEntity, TOOL_SLOT.first, 0, 0, Slot.Section.CONTAINER) { // Tool
                 override fun mayPlace(item: ItemStack) = isHoe(item)
             })
-            addSlot(8, 0, object : Slot(this@HarvestBlockEntity, UPGRADE_SLOT.first, 0, 0) { // Upgrade
+            addSlot(8, 0, object : Slot(this@HarvestBlockEntity, UPGRADE_SLOT.first, 0, 0, Slot.Section.CONTAINER) { // Upgrade
                 override fun mayPlace(item: ItemStack) = Upgrade.getFromItem(item)?.type == Upgrade.Type.RANGE
                 override fun setChanged() {
                     rangeCache = 0
@@ -74,7 +75,7 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
                 }
             })
             var i = STORAGE_SLOT.first
-            for (x in 2..6) addSlot(x, 2, object : Slot(this@HarvestBlockEntity, i++, 0, 0) { // Output
+            for (x in 2..6) addSlot(x, 2, object : Slot(this@HarvestBlockEntity, i++, 0, 0, Slot.Section.CONTAINER) { // Output
                 override fun mayPlace(stack: ItemStack) = false
             })
         }.build().apply {
@@ -151,6 +152,7 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
         components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(inventory)
     }
 
+    @Deprecated("Deprecated in Java")
     override fun removeComponentsFromTag(view: ValueOutput) {
         super.removeComponentsFromTag(view)
         view.discard("Items")
@@ -205,7 +207,7 @@ class HarvestBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
         return slot in STORAGE_SLOT
     }
 
-    private fun isHoe(item: ItemStack) = item.item is HoeItem
+    private fun isHoe(item: ItemStack) = item.typeHolder().`is`(ItemTags.HOES)
 
     private fun getRange(): Int {
         if (rangeCache != 0) return rangeCache

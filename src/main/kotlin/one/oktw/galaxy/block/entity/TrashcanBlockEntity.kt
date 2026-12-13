@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -35,9 +35,10 @@ import net.minecraft.world.phys.BlockHitResult
 import one.oktw.galaxy.block.listener.CustomBlockClickListener
 import one.oktw.galaxy.gui.GUI
 import one.oktw.galaxy.gui.GUISBackStackManager
+import one.oktw.galaxy.item.CustomBlockItem
 import one.oktw.galaxy.item.Misc
 
-class TrashcanBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: ItemStack) : Container, ModelCustomBlockEntity(type, pos, modelItem),
+class TrashcanBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: CustomBlockItem) : Container, ModelCustomBlockEntity(type, pos, modelItem),
     CustomBlockClickListener {
     override fun clearContent() {}
 
@@ -71,7 +72,7 @@ class TrashcanBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: It
                 var i = 0
                 val inv = SimpleContainer(9 * 6)
 
-                for (y in 0 until 6) for (x in 0 until 6) addSlot(x, y, Slot(inv, i++, 0, 0))
+                for (y in 0 until 6) for (x in 0 until 6) addSlot(x, y, Slot(inv, i++, 0, 0, Slot.Section.CONTAINER))
             }
             .build()
             .apply { editInventory { fillAll(Misc.PLACEHOLDER.createItemStack()) } }

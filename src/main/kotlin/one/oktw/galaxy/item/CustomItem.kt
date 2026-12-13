@@ -80,7 +80,7 @@ abstract class CustomItem(
             set(DataComponents.MAX_STACK_SIZE, maxStack)
             set(
                 DataComponents.TOOLTIP_DISPLAY,
-                TooltipDisplay(hideTooltip, ReferenceSortedSets.emptySet())
+                TooltipDisplay(false, hideTooltip, ReferenceSortedSets.emptySet())
                     .withHidden(DataComponents.ATTRIBUTE_MODIFIERS, true)
                     .withHidden(DataComponents.UNBREAKABLE, true)
                     .withHidden(DataComponents.ENCHANTMENTS, true)

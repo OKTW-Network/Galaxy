@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -31,7 +31,7 @@ import net.minecraft.world.ContainerHelper
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.inventory.ClickType
+import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
@@ -43,13 +43,14 @@ import net.minecraft.world.phys.BlockHitResult
 import one.oktw.galaxy.block.listener.CustomBlockClickListener
 import one.oktw.galaxy.gui.GUI
 import one.oktw.galaxy.gui.GUISBackStackManager
+import one.oktw.galaxy.item.CustomBlockItem
 import one.oktw.galaxy.item.Gui
 import one.oktw.galaxy.item.Misc
 import one.oktw.galaxy.item.gui.GuiButton
 import one.oktw.galaxy.item.gui.GuiIcon
 import one.oktw.galaxy.item.gui.GuiModelBuilder
 
-class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: ItemStack) : ModelCustomBlockEntity(type, pos, modelItem),
+class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: CustomBlockItem) : ModelCustomBlockEntity(type, pos, modelItem),
     CustomBlockClickListener, Container {
     private val checkMarkButton = Gui(
         GuiModelBuilder().withButton(GuiButton.BUTTON).withIcon(GuiIcon.CHECK_MARK).build()
@@ -74,8 +75,8 @@ class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
         .blockEntity(this)
         .apply {
             var i = 0
-            for (x in 0 until 9) addSlot(x, 0, Slot(this@TestGuiBlockEntity, i++, 0, 0))
-            for (y in 4 until 6) for (x in 0 until 9) addSlot(x, y, Slot(this@TestGuiBlockEntity, i++, 0, 0))
+            for (x in 0 until 9) addSlot(x, 0, Slot(this@TestGuiBlockEntity, i++, 0, 0, Slot.Section.CONTAINER))
+            for (y in 4 until 6) for (x in 0 until 9) addSlot(x, y, Slot(this@TestGuiBlockEntity, i++, 0, 0, Slot.Section.CONTAINER))
         }.build().apply {
             editInventory {
                 fill(0 until 9, 1 until 4, Misc.PLACEHOLDER.createItemStack())
@@ -84,11 +85,11 @@ class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
             }
             addBinding(4, 2) {
                 cancel = true
-                if (action == ClickType.PICKUP) GUISBackStackManager.openGUI(player, gui2)
+                if (action == ContainerInput.PICKUP) GUISBackStackManager.openGUI(player, gui2)
             }
             addBinding(2, 2) {
                 cancel = true
-                if (action == ClickType.PICKUP) GUISBackStackManager.openGUI(player, gui3)
+                if (action == ContainerInput.PICKUP) GUISBackStackManager.openGUI(player, gui3)
             }
         }
 
@@ -98,7 +99,7 @@ class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
         .blockEntity(this)
         .apply {
             var i = 0
-            for (y in 0 until 3) for (x in 0 until 9) addSlot(x, y, Slot(this@TestGuiBlockEntity, i++, 0, 0))
+            for (y in 0 until 3) for (x in 0 until 9) addSlot(x, y, Slot(this@TestGuiBlockEntity, i++, 0, 0, Slot.Section.CONTAINER))
         }.build().apply {
             editInventory {
                 fill(0 until 9, 3..3, Misc.PLACEHOLDER.createItemStack())
@@ -106,7 +107,7 @@ class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
             }
             addBinding(4, 3) {
                 cancel = true
-                if (action == ClickType.PICKUP) GUISBackStackManager.closeAll(player)
+                if (action == ContainerInput.PICKUP) GUISBackStackManager.closeAll(player)
             }
         }
     private val gui3 = GUI.Builder(MenuType.ANVIL)
@@ -121,7 +122,7 @@ class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
             }
             addBinding(2) {
                 cancel = true
-                if (action == ClickType.PICKUP) player.sendSystemMessage(Component.literal(inputText))
+                if (action == ContainerInput.PICKUP) player.sendSystemMessage(Component.literal(inputText))
             }
         }
 
@@ -145,6 +146,7 @@ class TestGuiBlockEntity(type: BlockEntityType<*>, pos: BlockPos, modelItem: Ite
         components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(inventory)
     }
 
+    @Deprecated("Deprecated in Java")
     override fun removeComponentsFromTag(view: ValueOutput) {
         super.removeComponentsFromTag(view)
         view.discard("Items")

@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -28,10 +28,12 @@ import net.minecraft.commands.Commands
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
+import net.minecraft.world.phys.Vec3
 import one.oktw.galaxy.Main.Companion.main
 import one.oktw.galaxy.command.Command
 import java.util.*
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.milliseconds
 
 class Spawn : Command {
     private val lock = HashSet<UUID>()
@@ -56,11 +58,11 @@ class Spawn : Command {
 
         main?.launch {
             for (i in 0..4) {
-                originPlayer.displayClientMessage(
+                originPlayer.sendSystemMessage(
                     Component.translatable("Respond.commandCountdown", 5 - i).withStyle { it.withColor(ChatFormatting.GREEN) },
                     true
                 )
-                delay(TimeUnit.SECONDS.toMillis(1))
+                delay(TimeUnit.SECONDS.toMillis(1).milliseconds)
             }
 
             val player = originPlayer.level().server.playerList.getPlayer(originPlayer.uuid)
@@ -68,13 +70,13 @@ class Spawn : Command {
                 lock -= originPlayer.uuid
                 return@launch
             }
-            player.displayClientMessage(Component.translatable("Respond.TeleportStart").withStyle { it.withColor(ChatFormatting.GREEN) }, true)
+            player.sendSystemMessage(Component.translatable("Respond.TeleportStart").withStyle { it.withColor(ChatFormatting.GREEN) }, true)
 
             val world = player.level()
             val type = world.dimension()
 
             if (type == Level.NETHER) {
-                player.displayClientMessage(Component.translatable("Respond.TeleportNothing").withStyle { it.withColor(ChatFormatting.RED) }, true)
+                player.sendSystemMessage(Component.translatable("Respond.TeleportNothing").withStyle { it.withColor(ChatFormatting.RED) }, true)
                 lock -= player.uuid
                 return@launch
             }
@@ -87,14 +89,14 @@ class Spawn : Command {
             }
 
             if (type == Level.END) {
-                val pos = ServerLevel.END_SPAWN_POINT.center
+                val pos = Vec3.atCenterOf(ServerLevel.END_SPAWN_POINT)
                 player.connection.teleport(pos.x, pos.y, pos.z, 0.0f, 0.0f)
                 player.connection.resetPosition()
                 lock -= player.uuid
                 return@launch
             }
 
-            player.snapTo(player.adjustSpawnLocation(world, world.respawnData.pos()).bottomCenter, 0.0f, 0.0f)
+            player.snapTo(Vec3.atBottomCenterOf(player.adjustSpawnLocation(world, world.respawnData.pos())), 0.0f, 0.0f)
             // force teleport when player pos does not change at all
             if (oldPos.distanceTo(player.position()) == 0.0) {
                 player.snapTo(world.respawnData.pos(), 0.0f, 0.0f)

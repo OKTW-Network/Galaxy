@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.GameProfileArgument
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.players.NameAndId
@@ -39,6 +40,7 @@ import one.oktw.galaxy.proxy.api.packet.SearchPlayer
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 
 class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + SupervisorJob()) {
     private val lock = ConcurrentHashMap<ServerPlayer, Mutex>()
@@ -49,9 +51,9 @@ class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + Sup
                 .executes { context -> execute(context.source, listOf(NameAndId(context.source.playerOrException.gameProfile))) }
                 .then(
                     Commands.argument("player", GameProfileArgument.gameProfile())
-                        .suggests { commandContext, suggestionsBuilder ->
+                        .suggests(ServerOnlyCustomSuggestion { _, commandContext, suggestionsBuilder ->
                             val future = CompletableFuture<Suggestions>()
-                            val player = commandContext.source.playerOrException
+                            val player = commandContext.source.entity() as ServerPlayer
 
                             ServerPlayNetworking.send(player, ProxyAPIPayload(SearchPlayer(suggestionsBuilder.remaining, 10)))
 
@@ -68,8 +70,8 @@ class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + Sup
                             eventManager.register(ProxyResponseEvent::class, listeners)
                             future.thenRun { eventManager.unregister(ProxyResponseEvent::class, listeners) } // TODO check leak
 
-                            return@suggests future
-                        }
+                            future
+                        }.toBrigadier())
                         .executes { context ->
                             execute(context.source, GameProfileArgument.getGameProfiles(context, "player"))
                         }
@@ -102,17 +104,17 @@ class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + Sup
                 if (data.uuid != targetPlayer.id) return
 
                 when (data.stage) {
-                    Queue -> sourcePlayer.displayClientMessage(Component.literal("正在等待星系載入"), false)
-                    Creating -> sourcePlayer.displayClientMessage(Component.literal("星系載入中..."), false)
-                    Starting -> sourcePlayer.displayClientMessage(Component.literal("星系正在啟動請稍後..."), false)
+                    Queue -> sourcePlayer.sendSystemMessage(Component.literal("正在等待星系載入"), false)
+                    Creating -> sourcePlayer.sendSystemMessage(Component.literal("星系載入中..."), false)
+                    Starting -> sourcePlayer.sendSystemMessage(Component.literal("星系正在啟動請稍後..."), false)
                     Started -> {
-                        sourcePlayer.displayClientMessage(Component.literal("星系已載入！"), false)
+                        sourcePlayer.sendSystemMessage(Component.literal("星系已載入！"), false)
                         lock[sourcePlayer]?.unlock()
                         lock.remove(sourcePlayer)
                     }
 
                     Failed -> {
-                        sourcePlayer.displayClientMessage(Component.literal("星系載入失敗，請聯絡開發團隊！"), false)
+                        sourcePlayer.sendSystemMessage(Component.literal("星系載入失敗，請聯絡開發團隊！"), false)
                         lock[sourcePlayer]?.unlock()
                         lock.remove(sourcePlayer)
                     }
@@ -120,7 +122,7 @@ class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + Sup
             }
 
             main!!.eventManager.register(ProxyResponseEvent::class, listener)
-            delay(Duration.ofMinutes(5).toMillis()) // TODO change to kotlin Duration
+            delay(Duration.ofMinutes(5).toMillis().milliseconds)
             main!!.eventManager.unregister(ProxyResponseEvent::class, listener)
             lock[sourcePlayer]?.unlock()
             lock.remove(sourcePlayer)

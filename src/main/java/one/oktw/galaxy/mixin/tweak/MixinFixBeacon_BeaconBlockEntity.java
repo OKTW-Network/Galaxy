@@ -18,12 +18,13 @@
 
 package one.oktw.galaxy.mixin.tweak;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BeaconBeamOwner;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -50,7 +51,7 @@ public abstract class MixinFixBeacon_BeaconBlockEntity extends BlockEntity {
 
     @Inject(method = "tick", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = "Lnet/minecraft/sounds/SoundEvents;BEACON_AMBIENT:Lnet/minecraft/sounds/SoundEvent;"), locals = LocalCapture.CAPTURE_FAILSOFT)
     // TODO check local capture
-    private static void fixBeaconActivate(Level world, BlockPos pos, BlockState state, BeaconBlockEntity blockEntity, CallbackInfo ci, int i, int j, int k, BlockPos blockPos2, BeaconBlockEntity.Section beamSegment, int l, int n) {
+    private static void fixBeaconActivate(Level world, BlockPos pos, BlockState state, BeaconBlockEntity blockEntity, CallbackInfo ci, int i, int j, int k, BlockPos blockPos2, BeaconBeamOwner.Section beamSegment, int l, int n) {
         BeaconLevelAccessor accessor = (BeaconLevelAccessor) blockEntity;
         boolean bl = n > 0;
         boolean bl2 = accessor.getLevels() > 0;

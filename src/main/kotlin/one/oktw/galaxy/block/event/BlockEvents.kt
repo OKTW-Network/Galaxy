@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -19,7 +19,7 @@
 package one.oktw.galaxy.block.event
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
-import net.minecraft.advancements.CriteriaTriggers
+import net.minecraft.advancements.triggers.CriteriaTriggers
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -39,11 +39,9 @@ class BlockEvents {
     private val usedLock = WeakHashMap<ServerPlayer, Int>()
 
     init {
-        ServerTickEvents.END_WORLD_TICK.register(
-            ServerTickEvents.EndWorldTick {
-                usedLock.entries.removeIf { (_, v) -> v + 3 < it.server.tickCount } // Packet task max delay 3 tick
-            }
-        )
+        ServerTickEvents.END_LEVEL_TICK.register { serverWorld ->
+            usedLock.entries.removeIf { (_, v) -> v + 3 < serverWorld.server.tickCount } // Packet task max delay 3 tick
+        }
     }
 
     @EventListener(true)
@@ -63,7 +61,7 @@ class BlockEvents {
             val result = blockEntity.onClick(player, packet.hand, hitResult)
             if (result.consumesAction()) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(player, hitResult.blockPos, player.getItemInHand(packet.hand))
-                event.swing = (result as? InteractionResult.Success)?.swingSource() == InteractionResult.SwingSource.SERVER
+                event.swing = (result as? InteractionResult.Success)?.swingSource() == InteractionResult.SwingSource.SERVER_ONLY
                 usedLock[player] = player.level().server.tickCount
             }
         }

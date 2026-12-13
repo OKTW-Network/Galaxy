@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.GameProfileArgument
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.players.NameAndId
@@ -50,9 +51,9 @@ class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + Sup
                 .executes { context -> execute(context.source, listOf(NameAndId(context.source.playerOrException.gameProfile))) }
                 .then(
                     Commands.argument("player", GameProfileArgument.gameProfile())
-                        .suggests { commandContext, suggestionsBuilder ->
+                        .suggests(ServerOnlyCustomSuggestion { _, commandContext, suggestionsBuilder ->
                             val future = CompletableFuture<Suggestions>()
-                            val player = commandContext.source.playerOrException
+                            val player = commandContext.source.entity() as ServerPlayer
 
                             ServerPlayNetworking.send(player, ProxyAPIPayload(SearchPlayer(suggestionsBuilder.remaining, 10)))
 
@@ -69,8 +70,8 @@ class Join : Command, CoroutineScope by CoroutineScope(Dispatchers.Default + Sup
                             eventManager.register(ProxyResponseEvent::class, listeners)
                             future.thenRun { eventManager.unregister(ProxyResponseEvent::class, listeners) } // TODO check leak
 
-                            return@suggests future
-                        }
+                            future
+                        }.toBrigadier())
                         .executes { context ->
                             execute(context.source, GameProfileArgument.getGameProfiles(context, "player"))
                         }

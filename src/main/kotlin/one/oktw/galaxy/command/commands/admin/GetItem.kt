@@ -23,6 +23,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.IdentifierArgument
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -32,14 +33,14 @@ class GetItem {
     val command: LiteralArgumentBuilder<CommandSourceStack> = Commands.literal("getItem")
         .then(
             Commands.argument("item", IdentifierArgument.id())
-                .suggests { _, builder ->
+                .suggests(ServerOnlyCustomSuggestion { _, _, builder ->
                     CustomItem.registry.getAll().keys.forEach { identifier ->
                         if (identifier.toString().contains(builder.remaining, ignoreCase = true)) {
                             builder.suggest(identifier.toString())
                         }
                     }
-                    return@suggests builder.buildFuture()
-                }
+                    builder.buildFuture()
+                }.toBrigadier())
                 .executes {
                     val identifier = IdentifierArgument.getId(it, "item")
                     val item = CustomItem.registry.get(identifier)

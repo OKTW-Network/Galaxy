@@ -18,21 +18,21 @@
 
 package one.oktw.galaxy.command.commands.admin
 
-import com.mojang.brigadier.arguments.FloatArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
+import net.minecraft.commands.arguments.FloatArgument
 import one.oktw.galaxy.mixin.accessor.AbilitiesAccessor
 
 class FlySpeed {
     val command: LiteralArgumentBuilder<CommandSourceStack> = Commands.literal("flySpeed")
-        .then(Commands.argument("speed", FloatArgumentType.floatArg(0.0f, 1.0f)).executes { context -> execute(context) })
+        .then(Commands.argument("speed", FloatArgument.floatArg(0.0f, 1.0f)).executes { context -> execute(context) })
 
     private fun execute(context: CommandContext<CommandSourceStack>): Int {
         val player = context.source.player ?: return com.mojang.brigadier.Command.SINGLE_SUCCESS
 
-        (player.abilities as AbilitiesAccessor).setFlyingSpeed(context.getArgument("speed", Float::class.java))
+        (player.abilities as AbilitiesAccessor).setFlyingSpeed(FloatArgument.getFloat(context, "speed"))
         player.onUpdateAbilities()
 
         return com.mojang.brigadier.Command.SINGLE_SUCCESS

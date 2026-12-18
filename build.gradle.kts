@@ -11,9 +11,9 @@ plugins {
 val version = "0.0.1"
 val group = "one.oktw"
 
-val minecraftVersion = "26.4"
+val minecraftVersion = "26.4.1"
 val fabricLoaderVersion = "0.20.1"
-val fabricAPIVersion = "0.169.4+26.4"
+val fabricAPIVersion = "0.169.5+26.4.1"
 val galaxyLibVersion = "2235da5"
 
 repositories {

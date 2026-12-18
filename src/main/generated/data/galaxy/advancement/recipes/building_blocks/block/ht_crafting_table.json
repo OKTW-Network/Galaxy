@@ -63,7 +63,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "galaxy:block/ht_crafting_table"
+        "recipes": "galaxy:block/ht_crafting_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

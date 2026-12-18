@@ -42,7 +42,6 @@
  */
 package org.spongepowered.common.mixin.realtime.blockentity;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -94,11 +93,11 @@ public abstract class AbstractFurnaceBlockEntityMixin_RealTime {
         slice = @Slice(
             from = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/util/Mth;clamp(III)I"
+                target = "Ljava/lang/Math;clamp(JII)I"
             ),
             to = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/server/level/ServerLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+                target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             )
         )
     )
@@ -106,6 +105,6 @@ public abstract class AbstractFurnaceBlockEntityMixin_RealTime {
         final int ticks = (int) ((RealTimeTrackingBridge) self.getLevel()).realTimeBridge$getRealTimeTicks();
 
         AbstractFurnaceBlockEntityAccessor accessor = (AbstractFurnaceBlockEntityAccessor) self;
-        accessor.setCookingTimer(Mth.clamp(accessor.getCookingTimer() - (2 * ticks), 0, accessor.getCookingTotalTime()));
+        accessor.setCookingTimer(Math.clamp(accessor.getCookingTimer() - (2L * ticks), 0, accessor.getCookingTotalTime()));
     }
 }

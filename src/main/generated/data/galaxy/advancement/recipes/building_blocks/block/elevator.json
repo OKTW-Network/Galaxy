@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "galaxy:block/elevator"
+        "recipes": "galaxy:block/elevator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

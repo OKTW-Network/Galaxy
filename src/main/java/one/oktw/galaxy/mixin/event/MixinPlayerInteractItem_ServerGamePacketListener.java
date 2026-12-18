@@ -28,6 +28,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.item.component.SwingAnimation;
 import one.oktw.galaxy.event.EventManager;
 import one.oktw.galaxy.event.type.PlayerInteractItemEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -57,6 +58,6 @@ public abstract class MixinPlayerInteractItem_ServerGamePacketListener extends S
             send(new ClientboundSetHealthPacket(player.getHealth(), player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel()));
             player.containerMenu.sendAllDataToRemote();
         }
-        if (event.getSwing()) this.player.swing(packet.getHand(), true);
+        if (event.getSwing()) this.player.swing(packet.hand(), SwingAnimation.DEFAULT, true);
     }
 }

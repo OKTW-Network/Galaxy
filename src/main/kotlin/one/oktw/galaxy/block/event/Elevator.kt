@@ -46,7 +46,7 @@ class Elevator {
         player.connection.send(ClientboundSetEntityMotionPacket(player))
         player.level().playSound(
             null,
-            BlockPos(pos),
+            pos,
             SoundEvents.CHORUS_FRUIT_TELEPORT,
             SoundSource.BLOCKS,
             1.0f,

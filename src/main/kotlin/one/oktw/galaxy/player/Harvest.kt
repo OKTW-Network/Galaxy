@@ -1,6 +1,6 @@
 /*
  * OKTW Galaxy Project
- * Copyright (C) 2018-2025
+ * Copyright (C) 2018-2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published
@@ -21,6 +21,7 @@ package one.oktw.galaxy.player
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.component.SwingAnimation
 import net.minecraft.world.level.block.Block
 import one.oktw.galaxy.event.annotation.EventListener
 import one.oktw.galaxy.event.type.PlayerInteractBlockEvent
@@ -32,7 +33,7 @@ class Harvest {
     private val justHarvested = HashSet<ServerPlayer>()
 
     init {
-        ServerTickEvents.END_WORLD_TICK.register(ServerTickEvents.EndWorldTick { justHarvested.clear() })
+        ServerTickEvents.END_LEVEL_TICK.register { justHarvested.clear() }
     }
 
     @EventListener(true)
@@ -51,7 +52,7 @@ class Harvest {
         ) {
             event.cancel = true
             val ageProperties = HarvestUtil.getAgeProp(blockState.block)
-            player.swing(InteractionHand.MAIN_HAND, true)
+            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true)
             world.destroyBlock(blockPos, false)
             Block.dropResources(blockState, world, blockPos, null, player, player.mainHandItem) // Fortune drop
             if (ageProperties != null) {
